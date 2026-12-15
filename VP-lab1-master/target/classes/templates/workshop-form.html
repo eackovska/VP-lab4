@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <title th:text="${workshop != null} ? 'Edit workshop' : 'Add workshop'">Workshop</title>
+    <style type="text/css">
+        body {
+            width: 800px;
+            margin: auto;
+            font-family: Arial, sans-serif;
+        }
+        label {
+            display: block;
+            margin-top: 12px;
+        }
+        input, select {
+            padding: 4px;
+            min-width: 250px;
+        }
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+<div sec:authorize="isAnonymous()"><a th:href="@{/login}">Најава</a>
+</div>
+<div sec:authorize="isAuthenticated()">
+    <p>Најавен:
+        <span sec:authentication="name"></span>
+    </p>
+
+    <div sec:authorize="hasRole('ADMIN')">Улога: ADMIN</div>
+    <div sec:authorize="hasRole('INSTRUCTOR')">Улога: INSTRUCTOR
+        <a th:href="@{/my-workshops}">Мои работилници</a>
+    </div>
+    <div sec:authorize="hasRole('USER')">Улога: USER
+        <a th:href="@{/my-registrations}">Мои регистрации</a>
+    </div>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Одјава</button>
+    </form>
+</div>
+<h1 th:text="${workshop != null} ? 'Edit workshop' : 'Add new workshop'"></h1>
+
+<div class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+
+<form th:action="@{${workshop != null ? '/workshops/edit/' + workshop.id : '/workshops/add'}}"
+      method="POST">
+
+    <label>Title:</label>
+    <input type="text" name="title" th:value="${workshop?.title}" required>
+
+    <label>Category:</label>
+    <input type="text" name="category" th:value="${workshop?.category}" required>
+
+    <label>Price (MKD):</label>
+    <input type="number" name="price" min="0" step="0.01" th:value="${workshop?.price}" required>
+
+    <label>Capacity:</label>
+    <input type="number" name="capacity" min="0" th:value="${workshop?.capacity}" required>
+
+    <div sec:authorize="hasRole('ADMIN')">
+        <label>Instructor:</label>
+        <select name="instructorId" required>
+            <option th:each="i : ${instructors}"
+                    th:value="${i.id}"
+                    th:text="${i.name + ' ' + i.surname}"
+                    th:selected="${workshop != null and workshop.instructor != null and workshop.instructor.id == i.id}">
+            </option>
+        </select>
+    </div>
+
+    <div sec:authorize="hasRole('INSTRUCTOR')">
+        <label>Instructor:</label>
+        <input type="text" th:value="${instructor.name + ' ' + instructor.surname}" readonly>
+    </div>
+    <br/><br/>
+    <input type="submit" value="Save" style="min-width: 0">
+    <a th:href="@{/workshops}">Cancel</a>
+</form>
+</body>
+</html>

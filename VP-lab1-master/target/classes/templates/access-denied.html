@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Одбиен пристап</title>
+</head>
+<body>
+
+<h1>Одбиен пристап!</h1>
+
+<p>Немате дозвола за пристап до оваа страница.</p>
+
+<p>
+    Најавен корисник:
+    <span sec:authentication="name"></span>
+</p>
+
+<a th:href="@{/workshops}">Назад кон работилниците</a>
+
+</body>
+</html>
+```

@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>My Workshops</title>
+</head>
+<body>
+
+<div sec:authorize="isAnonymous()">
+    <a th:href="@{/login}">Најава</a>
+</div>
+
+<div sec:authorize="isAuthenticated()">
+    <p>Најавен:
+        <span sec:authentication="name"></span>
+    </p>
+
+    <div sec:authorize="hasRole('ADMIN')">Улога: ADMIN</div>
+
+    <div sec:authorize="hasRole('INSTRUCTOR')">
+        Улога: INSTRUCTOR
+        <a th:href="@{/my-workshops}">Мои работилници</a>
+    </div>
+
+    <div sec:authorize="hasRole('USER')">
+        Улога: USER
+        <a th:href="@{/my-registrations}">Мои регистрации</a>
+    </div>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Одјава</button>
+    </form>
+</div>
+
+<h1>Мои работилници</h1>
+
+<a th:href="@{/workshops/workshop-form}">
+    Додади нова работилница
+</a>
+
+<div th:if="${#lists.isEmpty(workshops)}">
+    <p>Немате доделени работилници.</p>
+</div>
+
+<table th:unless="${#lists.isEmpty(workshops)}" border="1">
+    <thead>
+    <tr>
+        <th>Наслов</th>
+        <th>Категорија</th>
+        <th>Цена</th>
+        <th>Слободни места</th>
+        <th>Број на регистрации</th>
+        <th>Вкупно резервирани места</th>
+        <th>Акции</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="w : ${workshops}">
+        <td th:text="${w.title}"></td>
+        <td th:text="${w.category}"></td>
+        <td th:text="${w.price}"></td>
+        <td th:text="${w.capacity}"></td>
+        <td th:text="${registrationCounts[w.id]}"></td>
+        <td th:text="${reservedSeats[w.id]}"></td>
+        <td>
+            <a th:href="@{/workshops/workshop-form/{id}(id=${w.id})}">
+                Уреди
+            </a>
+            |
+            <a th:href="@{/my-workshops/{id}/participants(id=${w.id})}">
+                Учесници
+            </a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

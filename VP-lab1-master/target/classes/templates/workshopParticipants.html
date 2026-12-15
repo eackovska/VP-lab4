@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Workshop Participants</title>
+</head>
+<body>
+
+<div sec:authorize="isAuthenticated()">
+    <p>Најавен:
+        <span sec:authentication="name"></span>
+    </p>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Одјава</button>
+    </form>
+</div>
+
+<h1>Учесници на работилницата</h1>
+
+<h2 th:text="${workshop.title}"></h2>
+
+<table border="1" th:unless="${#lists.isEmpty(registrations)}">
+    <thead>
+    <tr>
+        <th>Име и презиме</th>
+        <th>E-mail</th>
+        <th>Број на места</th>
+        <th>Username</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="r : ${registrations}">
+        <td th:text="${r.participantName}"></td>
+        <td th:text="${r.participantEmail}"></td>
+        <td th:text="${r.numberOfSeats}"></td>
+        <td th:text="${r.username}"></td>
+    </tr>
+    </tbody>
+</table>
+
+<div th:if="${#lists.isEmpty(registrations)}">
+    <p>Сè уште нема регистрирани учесници.</p>
+</div>
+
+<a th:href="@{/my-workshops}">Назад кон моите работилници</a>
+
+</body>
+</html>

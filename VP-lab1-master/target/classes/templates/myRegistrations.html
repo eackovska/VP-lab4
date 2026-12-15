@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>My Registrations</title>
+    <style>
+        body {
+            width: 900px;
+            margin: auto;
+            font-family: Arial, sans-serif;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid black;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #eee;
+        }
+    </style>
+</head>
+<body>
+<div sec:authorize="isAnonymous()"><a th:href="@{/login}">Најава</a>
+</div>
+<div sec:authorize="isAuthenticated()">
+    <p>Најавен:
+        <span sec:authentication="name"></span>
+    </p>
+
+    <div sec:authorize="hasRole('ADMIN')">Улога: ADMIN</div>
+    <div sec:authorize="hasRole('INSTRUCTOR')">Улога: INSTRUCTOR
+        <a th:href="@{/my-workshops}">Мои работилници</a>
+    </div>
+    <div sec:authorize="hasRole('USER')">Улога: USER
+        <a th:href="@{/my-registrations}">Мои регистрации</a>
+    </div>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Одјава</button>
+    </form>
+</div>
+<h1>Мои регистрации</h1>
+<div th:if="${#lists.isEmpty(registrations)}">
+    <p>Немате направено регистрации.</p>
+</div>
+<table th:unless="${#lists.isEmpty(registrations)}">
+    <thead>
+    <tr>
+        <th>Работилница</th>
+        <th>Инструктор</th>
+        <th>Број на места</th>
+        <th>Вкупна цена</th>
+        <th>Акција</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="r : ${registrations}">
+        <td th:text="${r.workshop.title}"></td>
+        <td th:text="${r.workshop.instructor.name + ' ' + r.workshop.instructor.surname}"></td>
+        <td th:text="${r.numberOfSeats}"></td>
+        <td th:text="${r.workshop.price * r.numberOfSeats}"></td>
+        <td>
+            <form th:action="@{'/my-registrations/' + ${r.id} + '/cancel'}" method="post">
+                <button type="submit">Откажи</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
